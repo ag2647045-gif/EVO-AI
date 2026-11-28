@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVO AI</title>
+<style>
+body{margin:0;background:#0c0813;color:white;font-family:Arial}
+header{text-align:center;padding:20px;background:#171023;color:#c49aff}
+#chat{height:70vh;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:13px;border-radius:15px;max-width:85%;white-space:pre-wrap}
+.bot{background:#211633;align-self:flex-start}
+.user{background:#6336a0;align-self:flex-end}
+form{display:flex;gap:8px;padding:12px}
+input{flex:1;min-width:0;padding:13px;border-radius:20px;background:#211633;color:white}
+button{background:#9a62dc;color:white;border:0;border-radius:20px;padding:12px}
+</style>
+</head>
+<body>
+<header><h2>EVO AI</h2> आपका AI Assistant</header>
+<div id="chat"><div class="msg bot">नमस्ते! मैं EVO हूँ। मुझसे कुछ भी पूछिए।</div></div>
+<form id="form">
+<input id="message" placeholder="EVO से पूछें..." required>
+<button>भेजें</button>
+</form>
+<script>
+const chat=document.getElementById('chat');
+document.getElementById('form').onsubmit=async e=>{
+e.preventDefault();
+const input=document.getElementById('message');
+const message=input.value.trim();
+if(!message)return;
+const add=(t,c)=>{let d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
+add(message,'user');input.value='';
+let wait=add('EVO सोच रहा है...','bot');
+try{
+let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+let d=await r.json();wait.textContent=d.reply||d.error||'जवाब नहीं मिला';
+}catch(err){wait.textContent='सर्वर से कनेक्शन नहीं हुआ।';}
+};
+</script>
+</body>
+</html>
