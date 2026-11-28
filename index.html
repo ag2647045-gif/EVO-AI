@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091c"><title>EVO AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0813;color:#f5efff;font-family:Arial,sans-serif}
+header{padding:18px;background:#171023;border-bottom:1px solid #49316b;text-align:center}
+h1{margin:0;color:#c49aff;letter-spacing:2px}small{color:#b9a9cc}
+#chat{height:calc(100dvh - 150px);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:12px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.4}
+.bot{background:#211633;align-self:flex-start;border:1px solid #49316b}
+.user{background:#6336a0;align-self:flex-end}
+form{position:fixed;bottom:0;left:0;right:0;padding:12px;background:#171023;display:flex;gap:8px}
+input{min-width:0;flex:1;padding:14px;border-radius:24px;border:1px solid #65458d;background:#0c0813;color:white;font-size:16px}
+button{border:0;border-radius:22px;padding:0 17px;background:#9a62dc;color:white;font-weight:bold}
+button:disabled{opacity:.5}
+</style></head>
+<body>
+<header><h1>EVO AI</h1><small>Aapka AI assistant</small></header>
+<main id="chat"><div class="msg bot">Namaste! Main EVO hoon. Ab aap mujhse sawaal pooch sakte hain.</div></main>
+<form id="form"><input id="message" placeholder="EVO se kuch poochhein..." autocomplete="off"><button id="send">Bhejein</button></form>
+<script>
+const chat=document.getElementById('chat'), form=document.getElementById('form'), input=document.getElementById('message'), send=document.getElementById('send');
+function bubble(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const message=input.value.trim();if(!message)return;
+ bubble(message,'user');input.value='';send.disabled=true;const waiting=bubble('EVO soch raha hai...','bot');
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+  const data=await r.json();waiting.textContent=data.reply||data.error||'Kuch gadbad hui.';
+ }catch(err){waiting.textContent='Server se connection nahi ho pa raha. Internet aur server deployment check karein.';}
+ send.disabled=false;input.focus();
+});
+</script></body></html>
